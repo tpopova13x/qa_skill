@@ -1,0 +1,33 @@
+flowchart TD
+    UserRequest{ shape: el-rect, label: 'User Request' }
+
+    SearchAll{ shape: doc, label: 'assets/search_all.md' }
+    CreateTests{ shape: doc, label: 'assets/create_tests.md' }
+    CheckRequirements{ shape: doc, label: 'assets/check_requirements.md' }
+
+    ContextAPIBuilder{ shape: sm-circ, label: 'Build Context' }
+    ClientsRunner{ shape: sm-circ, label: 'Run Data Clients' }
+    skill{ shape: sm-circ }
+
+    ContextFile{ shape: bow-rect, label: 'references/context.md' }
+    GeneratedTests{ shape: docs, label: 'Generated Test Cases' }
+    SearchResults{ shape: docs, label: 'Search Results' }
+    LackingRequirements{ shape: docs, label: 'Lacking Requirements' }
+
+    UserRequest --> skill
+
+    ContextFile --> SearchAll
+    ContextFile --> CreateTests
+    ContextFile --> CheckRequirements
+
+    subgraph Scripts["SKILL.md"]
+        skill -->|"scripts/context.py"| ContextAPIBuilder
+        ContextAPIBuilder -->|"assets/gitlab.md"| ClientsRunner
+        ContextAPIBuilder -->|"scripts/confluence_client.py"| ClientsRunner
+        ContextAPIBuilder -->|"scripts/xray_client.py"| ClientsRunner
+        ClientsRunner --> ContextFile
+    end
+
+    SearchAll --> SearchResults
+    CreateTests --> GeneratedTests
+    CheckRequirements --> LackingRequirements
