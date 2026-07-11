@@ -25,18 +25,75 @@ Output: Generated Test Cases (Test ID / Title / Requirement / Preconditions / St
 
 To efficiently execute the three capabilities, `qa_assistant` gathers relevant information from multiple sources to create a comprehensive context for Copilot. This includes:
 
-- **User documentation**: Searches `documentation/docs`, `python-api/docs`, and `python-api/profiler_api_tests` for relevant information. The corresponding projects are cloned locally and searched using `assets/gitlab.md`.
+- **User documentation**: Searches the directories configured in `assets/gitlab.md` for relevant information. The corresponding repositories are cloned locally and searched.
 - **Internal documentation**: Uses the Confluence API to search for pages and content matching the user query.
 - **Existing tests**: Uses the Xray API to search for test cases, requirements, and issues matching the user query.
 
+```mermaid
+flowchart LR
+    Copilot(["Copilot"])
+
+    subgraph CTX["Context"]
+        direction TB
+        UserDocs["User documentation"]
+        InternalDocs["Internal documentation"]
+        ExistingTests["Existing tests"]
+    end
+
+    GitLab[("GitLab")]
+    Confluence[("Confluence")]
+    Xray[("Xray")]
+
+    Copilot --> UserDocs
+    Copilot --> InternalDocs
+    Copilot --> ExistingTests
+
+    UserDocs -->|"Copilot Search"| GitLab
+    InternalDocs -->|"REST API"| Confluence
+    ExistingTests -->|"GraphQL API"| Xray
+```
+
 ## How It Works
 
-![Flow diagram](flow.png)
+```mermaid
+flowchart TD
+    UserRequest([User Request])
+
+    subgraph SKILL["SKILL.md"]
+        skill(( ))
+        ContextAPIBuilder(( ))
+        ClientsRunner(( ))
+        ContextFile[(references/context.md)]
+    end
+
+    SearchAll[assets/search_all.md]
+    CreateTests[assets/create_tests.md]
+    CheckRequirements[assets/check_requirements.md]
+
+    SearchResults[Search Results]
+    GeneratedTests[Generated Test Cases]
+    LackingRequirements[Lacking Requirements]
+
+    UserRequest --> skill
+    skill -->|"scripts/context.py"| ContextAPIBuilder
+    ContextAPIBuilder -->|"assets/gitlab.md"| ClientsRunner
+    ContextAPIBuilder -->|"scripts/confluence_client.py"| ClientsRunner
+    ContextAPIBuilder -->|"scripts/xray_client.py"| ClientsRunner
+    ClientsRunner --> ContextFile
+
+    ContextFile --> SearchAll
+    ContextFile --> CreateTests
+    ContextFile --> CheckRequirements
+
+    SearchAll --> SearchResults
+    CreateTests --> GeneratedTests
+    CheckRequirements --> LackingRequirements
+```
 
 ### Description
 
 1. **Context creation** — `SKILL.md` gathers data from all sources:
-   - `assets/gitlab.md` searches `documentation/docs`, and `python-api/docs`, and `python-api/profiler_api_tests`.
+   - `assets/gitlab.md` searches the configured documentation and test directories.
    - `scripts/context.py` calls `confluence_client.py` and `xray_client.py` to search Confluence and Xray.
    - All results are appended to `references/context.md`.
 2. **Routing** — `SKILL.md` identifies user intent and routes to one asset file.
@@ -46,12 +103,12 @@ To efficiently execute the three capabilities, `qa_assistant` gathers relevant i
 
 ### 1. Clone repositories
 
-```
-git clone https://gitlab-pro.ch.genedata.com/profiler/documentation
-git clone https://gitlab-pro.ch.genedata.com/off-core/python/python-api
-```
+Clone the repositories containing your documentation and tests, then update the directory list in `assets/gitlab.md` to match.
 
-After cloning, add repositories to qa_assistant project via File > New > Module from Existing Sources in your IDE, and select the cloned folders.
+```
+git clone <your-documentation-repo>
+git clone <your-api-repo>
+```
 
 ### 2. Configure environment variables
 
@@ -64,7 +121,7 @@ Create `scripts/.env` with the following parameters:
 | `CONFLUENCE_URL` | Base URL of the Confluence instance (e.g. `https://company.atlassian.net/wiki`) |
 | `email` | Email used for Confluence API authentication |
 | `API_TOKEN` | Confluence API token |
-| `SPACE_KEY` | Confluence space key to search in (default: `GPT`) |
+| `SPACE_KEY` | Confluence space key to search in |
 
 #### Xray
 

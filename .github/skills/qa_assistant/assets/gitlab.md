@@ -2,14 +2,22 @@
 
 This asset provides instructions for searching user documentation stored in the repository.
 
+## Configuration
+
+Set the directories to search by updating the list below:
+
+- `docs/` — user documentation
+- `api/docs/` — API documentation
+- `api/tests/` — API test examples
+
 ## Purpose
-Search `documentation/docs` for information relevant to the requested query and collect matching results.
+Search configured documentation directories for information relevant to the requested query and collect matching results.
 
 ## Implementation
-Search only within `documentation/docs` for user documentation, `python-api/docs` for python-api documentation and `python-api/profiler_api_tests` for python-api tests examples.
+Search only within the directories listed in the **Configuration** section above.
 Identify the most relevant matching markdown files or sections for the user query.
 For each relevant result, extract the document title or section title, the repository file path, and a concise summary.
-Append the collected output to `references/context.py`.
+Append the collected output to `references/context.md`.
 
 ## Output Format
 Output each found item in this exact 3-line structure:
@@ -30,14 +38,14 @@ Output each found item in this exact 3-line structure:
 9. Append the final output blocks to `references/context.md`.
 
 ### Example
-`Title: LDAP Configuration`
-`URL: documentation/docs/administration/ldap-configuration.md`
-`Summary: Describes LDAP setup prerequisites, connection settings, user mapping behavior, and validation guidance.`
+`Title: [Feature] Configuration`
+`URL: docs/administration/[feature]-configuration.md`
+`Summary: Describes setup prerequisites, connection settings, user mapping behavior, and validation guidance.`
 
-`Title: Guide`
-`URL: python-api/docs/source/guide.rst`
-`Summary: Describes Python API usage patterns including authentication, uploads, metadata handling, and workflow interactions.`
+`Title: [Component] Guide`
+`URL: api/docs/source/guide.rst`
+`Summary: Describes API usage patterns including authentication, data handling, and workflow interactions.`
 
-`Title: test_s3`
-`URL: python-api/profiler_api_tests/integration/test_s3.py`
-`Summary: Provides Python API integration test examples for S3-related functionality and expected behavior.`
+`Title: test_[feature]`
+`URL: api/tests/integration/test_[feature].py`
+`Summary: Provides integration test examples for [feature] functionality and expected behavior.`

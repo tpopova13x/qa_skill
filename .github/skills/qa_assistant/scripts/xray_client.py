@@ -21,9 +21,15 @@ GQL = """query($jql:String,$limit:Int){getTests(jql:$jql,limit:$limit){results{
 testType{name}jira(fields:["key","summary","description"])
 preconditions(limit:10){results{jira(fields:["summary"])}}steps{action result}}}}"""
 
+SKIP_TYPES = {"Python Test", "Cucumber Test", "Generic Test", "Automated"}
+
+
+def _parse_jira(raw) -> dict:
+    return json.loads(raw) if isinstance(raw, str) else (raw or {})
+
 
 def search(query: str | None = None, limit: int = 50) -> list[dict]:
-    if not query or not XRAY_CLIENT_ID or not XRAY_CLIENT_SECRET:
+    if not all([query, XRAY_CLIENT_ID, XRAY_CLIENT_SECRET]):
         return []
 
     token = requests.post(
@@ -32,13 +38,12 @@ def search(query: str | None = None, limit: int = 50) -> list[dict]:
         timeout=30,
     ).json()
 
-    if re.match(r"^[A-Z]{2,}\-\d+$", query.upper()):
+    if re.match(r"^[A-Z]{2,}-\d+$", query.upper()):
         jql = f'key = "{query.upper()}"'
     else:
         jql = f'type = "Test" AND status = "Done" AND summary ~ "{query}"'
-        m = re.search(r'project\s*=\s*[\'\"]([^\'\"]+)', XRAY_JQL, re.I)
-        if m:
-            jql = f'project = "{m.group(1)}" AND {jql}'
+        if XRAY_JQL:
+            jql = f'{XRAY_JQL} AND {jql}'
 
     resp = requests.post(
         GQL_URL,
@@ -54,39 +59,30 @@ def search(query: str | None = None, limit: int = 50) -> list[dict]:
 
     results = []
     for t in data.get("data", {}).get("getTests", {}).get("results", []):
-        test_type = t.get("testType", {}).get("name", "")
-        if test_type in {"Python Test", "Cucumber Test", "Generic Test", "Automated"}:
-            continue
-        # Skip tests with no steps (automated tests without manual steps)
-        if not t.get("steps"):
+        if t.get("testType", {}).get("name") in SKIP_TYPES or not t.get("steps"):
             continue
 
-        j = json.loads(t["jira"]) if isinstance(t.get("jira"), str) else t.get("jira", {})
+        j = _parse_jira(t.get("jira"))
         pcs = t.get("preconditions", {}).get("results", [])
-        pc = (
-            json.loads(pcs[0].get("jira"))
-            if pcs and isinstance(pcs[0].get("jira"), str)
-            else (pcs[0] if pcs else {})
-        )
+        pc = _parse_jira(pcs[0].get("jira")) if pcs else {}
         steps = t.get("steps", [])
 
-        results.append(
-            {
-                "test_id": j.get("key", "N/A"),
-                "title": j.get("summary", "N/A"),
-                "requirement": j.get("description", "N/A"),
-                "preconditions": pc.get("summary", "N/A") if pc else "N/A",
-                "steps": [f"{i + 1}. {s.get('action', 'N/A')}" for i, s in enumerate(steps)],
-                "expected_results": [f"{i + 1}. {s.get('result', 'N/A')}" for i, s in enumerate(steps)],
-                "priority": "N/A",
-                "risk": "N/A",
-            }
-        )
+        results.append({
+            "test_id": j.get("key", "N/A"),
+            "title": j.get("summary", "N/A"),
+            "requirement": j.get("description", "N/A"),
+            "preconditions": pc.get("summary", "N/A"),
+            "steps": [f"{i + 1}. {s.get('action', 'N/A')}" for i, s in enumerate(steps)],
+            "expected_results": [f"{i + 1}. {s.get('result', 'N/A')}" for i, s in enumerate(steps)],
+            "priority": "N/A",
+            "risk": "N/A",
+        })
 
     return results
 
 
 if __name__ == "__main__":
-    query = " ".join(sys.argv[1:]) if len(sys.argv) > 1 else None
+    query = " ".join(sys.argv[1:]) or None
     for item in search(query):
         print(f"Test ID: {item['test_id']}\nTitle: {item['title']}\n")
+

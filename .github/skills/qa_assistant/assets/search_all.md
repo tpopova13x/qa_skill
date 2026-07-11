@@ -29,18 +29,18 @@ Output each found item in this exact 3-line structure:
 10. For Confluence search results, set `URL` to the web URL of the matched Confluence page.
 
 ### Example
-`Title: LDAP Configuration Guide`
-`URL: https://internal/wiki/ldap`
-`Summary: LDAP setup prerequisites, connection parameters, role mapping, and basic troubleshooting steps.`
+`Title: [Feature] Configuration Guide`
+`URL: https://confluence.example.com/display/QA/[Feature]+Configuration`
+`Summary: Setup prerequisites, connection parameters, role mapping, and basic troubleshooting steps.`
 
-`Title: LDAP Setup Notes`
-`URL: documentation/docs/administration/ldap-configuration.md`
+`Title: [Feature] Setup Notes`
+`URL: docs/administration/[feature]-configuration.md`
 `Summary: Configuration defaults, environment-specific overrides, and validation checklist.`
 
-`Title: XRAY-1245 LDAP Login Validation`
-`URL: https://xray.example.com/browse/XRAY-1245`
-`Summary: Verifies valid/invalid LDAP credentials, lockout policy behavior, and audit log entries.`
+`Title: XRAY-1234 [Feature] Validation`
+`URL: https://xray.example.com/browse/XRAY-1234`
+`Summary: Verifies valid/invalid inputs, error handling behavior, and audit log entries.`
 
-`Title: LDAP Integration Runbook`
-`URL: https://confluence.example.com/display/QA/LDAP+Integration+Runbook`
+`Title: [Feature] Integration Runbook`
+`URL: https://confluence.example.com/display/QA/[Feature]+Integration+Runbook`
 `Summary: Runbook steps for setup, smoke validation, rollback plan, and known limitations.`

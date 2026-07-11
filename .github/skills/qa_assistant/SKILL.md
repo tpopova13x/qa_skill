@@ -52,16 +52,16 @@ Create output following selected asset instructions
 
 - `search_all.md` - Multi-source search and context consolidation
   - Example requests:
-    - "Find everything we have about LDAP configuration across docs, GitLab, and scripts."
-    - "Search all sources for installation qualification requirements for Profiler."
-    - "Collect all references to content database backup and restore procedures."
+    - "Find everything we have about [feature] across docs, GitLab, and tests."
+    - "Search all sources for [topic] requirements."
+    - "Collect all references to [component] configuration."
 - `check_requirements.md` - Requirements validation and gap analysis
   - Example requests:
     - "Review these requirements for ambiguities, conflicts, and missing acceptance criteria."
     - "Validate this AC set for completeness and testability."
-    - "Check whether these API requirements are consistent with current documented behavior."
+    - "Check whether these requirements are consistent with current documented behavior."
 - `create_tests.md` - Test case generation engine
   - Example requests:
-    - "Generate test cases from these LDAP synchronization requirements."
-    - "Create positive, negative, and edge-case scenarios for this plugin installation requirement set."
+    - "Generate test cases from these [feature] requirements."
+    - "Create positive, negative, and edge-case scenarios for this requirement set."
     - "Turn these acceptance criteria into traceable test cases with priority and expected results."
